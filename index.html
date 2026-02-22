@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BS Resume Master — Professional Resume Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=IBM+Plex+Mono:wght@400;500&family=Nunito+Sans:opsz,wght@9..40,300;9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --sh:#1b1f2a; --sp:#20253a; --pp:#252b3d; --ph:#2c3350;
+  --bs:#2e3555; --bm:#3a4270; --bg:rgba(100,149,255,0.3);
+  --t1:#e8ecf8; --t2:#8b94b8; --tm:#545d84; --td:#3d4566;
+  --gn:#3ecf8e; --gd:#1a6147; --gb:rgba(62,207,142,0.08);
+  --bl:#6495ff; --bd:#2a3d8a; --bb:rgba(100,149,255,0.08);
+  --am:#f5a623; --ab:rgba(245,166,35,0.08); --rd:#ff5f5f;
+  --paper:#ffffff;
+  --r4:4px;--r6:6px;--r8:8px;--r12:12px;
+  --tr:0.18s cubic-bezier(0.4,0,0.2,1);
+}
+html{font-size:15px;height:100%;}
+body{font-family:'Nunito Sans',sans-serif;background:var(--sh);color:var(--t1);height:100%;overflow:hidden;display:flex;flex-direction:column;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--bm);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:var(--bg);}
+
+/* === TOPBAR === */
+.topbar{height:54px;background:var(--pp);border-bottom:1px solid var(--bs);display:flex;align-items:center;padding:0 18px;gap:0;flex-shrink:0;position:relative;z-index:200;}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--bl),var(--gn),transparent);opacity:0.5;}
+.logo{display:flex;align-items:center;gap:11px;margin-right:24px;cursor:default;}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--bl),var(--gn));border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:#fff;box-shadow:0 2px 14px rgba(100,149,255,0.35);flex-shrink:0;}
+.logo-text{display:flex;flex-direction:column;line-height:1;}
+.logo-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--t1);letter-spacing:-0.01em;}
+.logo-sub{font-size:0.57rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--gn);margin-top:2px;}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:0.74rem;color:var(--tm);flex:1;}
+.breadcrumb-sep{opacity:0.35;}
+.breadcrumb-cur{color:var(--t2);}
+.nav-actions{display:flex;align-items:center;gap:7px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r6);font-family:'Nunito Sans',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all var(--tr);border:none;white-space:nowrap;letter-spacing:0.01em;}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--bs);}
+.btn-ghost:hover{background:var(--ph);color:var(--t1);border-color:var(--bm);}
+.btn-green{background:var(--gn);color:#082b1a;box-shadow:0 2px 12px rgba(62,207,142,0.3);}
+.btn-green:hover{background:#5de0a8;box-shadow:0 3px 20px rgba(62,207,142,0.5);transform:translateY(-1px);}
+.btn-blue{background:var(--bl);color:#fff;box-shadow:0 2px 12px rgba(100,149,255,0.3);}
+.btn-blue:hover{background:#7aaaff;box-shadow:0 3px 20px rgba(100,149,255,0.5);transform:translateY(-1px);}
+.btn-sm{padding:5px 10px;font-size:0.72rem;}
+
+/* === LAYOUT === */
+.app-layout{display:flex;flex:1;overflow:hidden;height:calc(100vh - 54px);}
+
+/* === ICON RAIL === */
+.icon-rail{width:54px;background:var(--pp);border-right:1px solid var(--bs);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:3px;flex-shrink:0;}
+.rail-btn{width:40px;height:40px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all var(--tr);background:transparent;border:none;color:var(--tm);position:relative;font-size:1.1rem;}
+.rail-btn:hover{background:var(--ph);color:var(--t2);}
+.rail-btn.active{background:var(--bb);color:var(--bl);border:1px solid rgba(100,149,255,0.3);}
+.rail-btn .tip{position:absolute;left:calc(100% + 9px);top:50%;transform:translateY(-50%);background:#0d1117;color:var(--t1);font-size:0.7rem;font-weight:700;padding:4px 9px;border-radius:var(--r4);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.15s;border:1px solid var(--bm);z-index:999;font-family:'Nunito Sans',sans-serif;}
+.rail-btn:hover .tip{opacity:1;}
+.rail-sep{width:28px;height:1px;background:var(--bs);margin:4px 0;}
+
+/* === FORM PANEL === */
+.form-panel{width:400px;background:var(--sp);border-right:1px solid var(--bs);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+.sec-nav{padding:12px 14px 0;flex-shrink:0;}
+.sec-nav-ttl{font-size:0.6rem;font-weight:800;letter-spacing:0.18em;text-transform:uppercase;color:var(--td);margin-bottom:7px;padding-left:4px;}
+.sec-list{display:flex;flex-direction:column;gap:1px;margin-bottom:12px;}
+.sec-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r6);cursor:pointer;transition:all var(--tr);border:1px solid transparent;position:relative;overflow:hidden;}
+.sec-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--bl);border-radius:0 2px 2px 0;transform:scaleX(0);transform-origin:left;transition:transform var(--tr);}
+.sec-item:hover{background:var(--ph);}
+.sec-item.active{background:var(--bb);border-color:rgba(100,149,255,0.3);}
+.sec-item.active::before{transform:scaleX(1);}
+.sec-item-ico{width:28px;height:28px;border-radius:var(--r6);display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;background:var(--pp);border:1px solid var(--bs);transition:all var(--tr);}
+.sec-item.active .sec-item-ico{background:var(--bb);border-color:var(--bd);}
+.sec-item-lbl{font-size:0.79rem;font-weight:600;color:var(--t2);flex:1;transition:color var(--tr);}
+.sec-item.active .sec-item-lbl{color:var(--t1);}
+.sec-badge{font-size:0.6rem;font-weight:700;background:var(--bs);color:var(--tm);padding:1px 6px;border-radius:10px;font-family:'IBM Plex Mono',monospace;transition:all var(--tr);}
+.sec-badge.has-data{background:var(--gd);color:var(--gn);}
+.sec-item.active .sec-badge:not(.has-data){background:var(--bd);color:var(--bl);}
+
+/* Completion */
+.compl-bar{padding:10px 14px;border-top:1px solid var(--bs);flex-shrink:0;display:flex;align-items:center;gap:12px;}
+.compl-lbl{font-size:0.67rem;color:var(--tm);}
+.compl-pct{font-size:1rem;font-weight:700;color:var(--gn);font-family:'IBM Plex Mono',monospace;min-width:40px;}
+.compl-track{flex:1;height:4px;background:var(--bs);border-radius:4px;overflow:hidden;}
+.compl-fill{height:100%;background:linear-gradient(90deg,var(--bl),var(--gn));border-radius:4px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+
+/* === FORM CONTENT === */
+.fc{flex:1;overflow-y:auto;padding:16px 14px;display:none;flex-direction:column;}
+.fc.active{display:flex;}
+.fch{display:flex;align-items:center;gap:11px;margin-bottom:18px;}
+.fch-ico{width:36px;height:36px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:1.05rem;background:linear-gradient(135deg,var(--bb),var(--pp));border:1px solid rgba(100,149,255,0.3);flex-shrink:0;}
+.fch-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:600;color:var(--t1);}
+.fch-desc{font-size:0.68rem;color:var(--tm);margin-top:1px;}
+.fdiv{height:1px;background:var(--bs);margin:15px 0;position:relative;}
+.fdiv-lbl{position:absolute;top:50%;left:0;transform:translateY(-50%);background:var(--sp);padding-right:10px;font-size:0.6rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--td);}
+.fg{margin-bottom:11px;}
+.fgr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+label.lbl{display:block;font-size:0.64rem;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--tm);margin-bottom:4px;}
+input[type=text],input[type=email],input[type=tel],input[type=url],textarea,select{width:100%;background:var(--pp);border:1.5px solid var(--bs);border-radius:var(--r6);color:var(--t1);font-family:'Nunito Sans',sans-serif;font-size:0.82rem;padding:8px 11px;outline:none;transition:all var(--tr);-webkit-appearance:none;}
+input::placeholder,textarea::placeholder{color:var(--td);}
+input:focus,textarea:focus,select:focus{border-color:var(--bl);box-shadow:0 0 0 3px rgba(100,149,255,0.12);background:var(--ph);}
+textarea{resize:vertical;min-height:80px;line-height:1.55;}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23545d84'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;cursor:pointer;}
+select option{background:var(--pp);}
+.checkrow{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 0;}
+.checkrow input[type=checkbox]{width:15px;height:15px;accent-color:var(--gn);cursor:pointer;background:none;border:none;padding:0;}
+.checkrow span{font-size:0.79rem;color:var(--t2);}
+
+/* Item cards */
+.ic{background:var(--pp);border:1.5px solid var(--bs);border-radius:var(--r8);padding:14px;margin-bottom:8px;transition:border-color var(--tr);animation:si 0.2s ease;}
+@keyframes si{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.ic:hover{border-color:var(--bm);}
+.ic-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ic-num{font-size:0.63rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--bl);background:var(--bb);border:1px solid var(--bd);padding:2px 8px;border-radius:10px;font-family:'IBM Plex Mono',monospace;}
+.ic-del{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid var(--bs);color:var(--tm);border-radius:var(--r4);padding:3px 8px;font-size:0.67rem;font-weight:700;cursor:pointer;transition:all var(--tr);font-family:'Nunito Sans',sans-serif;}
+.ic-del:hover{background:rgba(255,95,95,0.1);color:var(--rd);border-color:rgba(255,95,95,0.3);}
+
+/* Skills cloud */
+.ski-wrap{display:flex;gap:7px;align-items:flex-end;margin-bottom:8px;}
+.ski-wrap input{flex:1;}
+.ski-wrap select{width:auto;min-width:100px;}
+.cloud{display:flex;flex-wrap:wrap;gap:6px;min-height:32px;}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--pp);border:1.5px solid var(--bm);border-radius:20px;padding:3px 10px;font-size:0.73rem;font-weight:600;color:var(--t2);cursor:default;animation:ci 0.2s cubic-bezier(0.34,1.56,0.64,1);transition:border-color var(--tr);}
+@keyframes ci{from{transform:scale(0.6);opacity:0}to{transform:scale(1);opacity:1}}
+.chip:hover{border-color:var(--bl);}
+.chip-lvl{font-size:0.57rem;font-weight:800;padding:1px 5px;border-radius:8px;text-transform:uppercase;}
+.lv-e{background:rgba(62,207,142,0.15);color:var(--gn);}
+.lv-a{background:rgba(100,149,255,0.15);color:var(--bl);}
+.lv-i{background:rgba(245,166,35,0.15);color:var(--am);}
+.lv-b{background:rgba(255,95,95,0.1);color:var(--rd);}
+.chip-x{width:14px;height:14px;border-radius:50%;background:var(--bm);display:flex;align-items:center;justify-content:center;font-size:0.6rem;cursor:pointer;color:var(--tm);transition:all var(--tr);line-height:1;}
+.chip-x:hover{background:var(--rd);color:#fff;}
+
+/* Add btn */
+.btn-add{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:1.5px dashed var(--bm);border-radius:var(--r8);color:var(--tm);padding:10px;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all var(--tr);font-family:'Nunito Sans',sans-serif;margin-top:4px;}
+.btn-add:hover{border-color:var(--gn);color:var(--gn);background:var(--gb);}
+
+/* Empty */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 16px;color:var(--td);gap:6px;border:1.5px dashed var(--bs);border-radius:var(--r8);}
+.empty-icon{font-size:1.7rem;opacity:0.4;}
+.empty-txt{font-size:0.74rem;text-align:center;line-height:1.5;}
+
+/* Range */
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:4px;background:var(--bs);outline:none;padding:0;border:none;box-shadow:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--bl);cursor:pointer;box-shadow:0 1px 8px rgba(100,149,255,0.4);}
+
+/* Template grid */
+.tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.tpl-card{border:2px solid var(--bs);border-radius:var(--r8);overflow:hidden;cursor:pointer;transition:all var(--tr);background:var(--pp);}
+.tpl-card:hover{border-color:var(--bm);transform:translateY(-2px);}
+.tpl-card.active{border-color:var(--bl);box-shadow:0 0 0 3px rgba(100,149,255,0.15);}
+.tpl-preview{width:100%;aspect-ratio:3/4;overflow:hidden;display:flex;flex-direction:column;}
+.tpl-foot{padding:8px 10px;display:flex;align-items:center;justify-content:space-between;}
+.tpl-name{font-size:0.73rem;font-weight:700;color:var(--t2);}
+.tpl-badge{font-size:0.6rem;padding:2px 7px;border-radius:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;}
+.badge-free{background:var(--gb);color:var(--gn);border:1px solid var(--gd);}
+.badge-classic{background:var(--ab);color:var(--am);}
+
+/* Color swatches */
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.csw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all var(--tr);box-shadow:0 1px 6px rgba(0,0,0,0.3);}
+.csw:hover{transform:scale(1.15);}
+.csw.active{border-color:#fff;transform:scale(1.1);box-shadow:0 0 0 2px var(--bm);}
+
+/* === PREVIEW PANEL === */
+.preview-panel{flex:1;background:#1e2233;display:flex;flex-direction:column;overflow:hidden;}
+.preview-toolbar{height:46px;background:var(--pp);border-bottom:1px solid var(--bs);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0;}
+.preview-toolbar-left{display:flex;align-items:center;gap:8px;flex:1;}
+.preview-label{font-size:0.63rem;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:var(--td);border:1px solid var(--bs);padding:3px 10px;border-radius:10px;font-family:'IBM Plex Mono',monospace;}
+.preview-zoom{font-family:'IBM Plex Mono',monospace;font-size:0.7rem;color:var(--tm);background:var(--ph);padding:3px 9px;border-radius:var(--r4);border:1px solid var(--bs);}
+.preview-canvas{flex:1;overflow:auto;padding:44px 36px;display:flex;justify-content:center;background:radial-gradient(ellipse at 20% 0%,rgba(100,149,255,0.05),transparent 50%),radial-gradient(ellipse at 80% 100%,rgba(62,207,142,0.04),transparent 50%),#1e2233;}
+.resume-paper{width:740px;min-width:740px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,0.07),0 8px 40px rgba(0,0,0,0.35),0 40px 100px rgba(0,0,0,0.25);border-radius:2px;position:relative;overflow:hidden;flex-shrink:0;align-self:flex-start;transition:box-shadow 0.3s;font-family:'Lato',sans-serif;}
+.resume-paper:hover{box-shadow:0 0 0 1px rgba(0,0,0,0.07),0 12px 50px rgba(0,0,0,0.4),0 50px 120px rgba(0,0,0,0.3);}
+
+/* === RESUME SHARED === */
+.r-name{font-family:'Playfair Display',serif;line-height:1.1;}
+.r-sec-title{font-family:'Playfair Display',serif;}
+.r-entry{margin-bottom:14px;}
+.r-ehead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px;margin-bottom:2px;}
+.r-etitle{font-weight:700;}
+.r-date{font-family:'IBM Plex Mono',monospace;font-size:0.7em;white-space:nowrap;opacity:0.6;}
+.r-org{font-style:italic;margin-bottom:4px;opacity:0.7;}
+.r-desc{line-height:1.65;font-size:0.81em;}
+.r-desc ul{padding-left:15px;}
+.r-desc ul li{margin-bottom:2px;}
+.r-desc p{margin-bottom:3px;}
+.r-ph{background:#f9f9f9;border:1.5px dashed #ddd;border-radius:4px;padding:8px 12px;font-size:0.74em;color:#bbb;font-style:italic;}
+.r-sb-wrap{margin-bottom:6px;}
+.r-sb-row{display:flex;justify-content:space-between;font-size:0.74em;margin-bottom:2px;}
+.r-sb-track{height:3px;background:#e8e8e8;border-radius:3px;overflow:hidden;}
+.r-sb-fill{height:100%;border-radius:3px;}
+.r-chips{display:flex;flex-wrap:wrap;gap:4px;}
+.r-chip{border-radius:3px;padding:2px 8px;font-size:0.72em;font-weight:700;border:1px solid;}
+.r-lr{display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.79em;}
+.r-lr span:first-child{font-weight:700;}
+.r-lr span:last-child{opacity:0.55;}
+.r-cert{padding-left:10px;border-left:3px solid;margin-bottom:7px;font-size:0.78em;}
+.r-cert-n{font-weight:700;display:block;}
+.r-aside-h{font-size:0.65em;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:7px;}
+.r-sum{line-height:1.72;margin-bottom:18px;font-size:0.83em;}
+.r-ci{display:inline-flex;align-items:center;gap:4px;}
+
+/* ── OXFORD: dark-header two-col ── */
+.tox .r-hdr{padding:36px 44px 28px;color:#fff;position:relative;overflow:hidden;}
+.tox .r-hdr::after{content:'';position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.04);}
+.tox .r-hdr::before{content:'';position:absolute;right:80px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.03);}
+.tox .r-name{font-size:2.2em;color:#fff;margin-bottom:5px;letter-spacing:-0.02em;}
+.tox .r-jtitle{font-size:0.8em;color:rgba(255,255,255,0.5);font-weight:300;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:16px;}
+.tox .r-crow{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:0.76em;color:rgba(255,255,255,0.68);}
+.tox .r-body{display:grid;grid-template-columns:1fr 240px;}
+.tox .r-main{padding:26px 34px 36px 44px;border-right:1px solid #eee;}
+.tox .r-aside{padding:26px 24px 36px 22px;background:#f8f8f8;}
+.tox .r-sec-title{font-size:0.97em;padding-bottom:5px;border-bottom:2px solid;margin-bottom:12px;letter-spacing:-0.01em;}
+.tox .r-etitle{font-size:0.87em;color:#111;}
+.tox .r-org{font-size:0.78em;color:#888;}
+.tox .r-desc{color:#555;}
+.tox .r-sum{color:#555;}
+.tox .r-aside-h{color:#aaa;}
+.tox .r-sb-row{color:#777;}
+
+/* ── SLATE: sidebar layout ── */
+.tsl{display:grid;grid-template-columns:220px 1fr;}
+.tsl .r-sidebar{padding:36px 20px;color:#fff;min-height:100%;}
+.tsl .r-photo{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,0.1);border:3px solid rgba(255,255,255,0.18);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:rgba(255,255,255,0.3);}
+.tsl .r-name{font-size:1.45em;color:#fff;margin-bottom:4px;text-align:center;letter-spacing:-0.01em;}
+.tsl .r-jtitle{font-size:0.7em;color:rgba(255,255,255,0.45);letter-spacing:0.14em;text-transform:uppercase;text-align:center;margin-bottom:20px;}
+.tsl .r-aside-h{color:rgba(255,255,255,0.3);font-size:0.6em;letter-spacing:0.15em;}
+.tsl .r-sb-track{background:rgba(255,255,255,0.08);}
+.tsl .r-sb-row{color:rgba(255,255,255,0.55);}
+.tsl .r-chip{border-color:rgba(255,255,255,0.18);color:rgba(255,255,255,0.72);background:rgba(255,255,255,0.05);}
+.tsl .r-lr{color:rgba(255,255,255,0.62);}
+.tsl .r-cert{border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.6);}
+.tsl .r-cert-n{color:#fff;}
+.tsl .r-sb-sec{margin-bottom:22px;}
+.tsl .r-main{padding:30px 34px;}
+.tsl .r-sec-title{font-size:0.95em;padding-bottom:4px;border-bottom:2px solid;margin-bottom:12px;letter-spacing:-0.01em;}
+.tsl .r-etitle{font-size:0.86em;}
+.tsl .r-org{font-size:0.78em;color:#888;}
+.tsl .r-desc{color:#555;}
+.tsl .r-sum{font-size:0.81em;color:#555;margin-bottom:18px;}
+
+/* ── MERCURY: editorial ── */
+.tme .r-hdr{padding:44px 48px 26px;}
+.tme .r-name{font-size:2.8em;color:#111;letter-spacing:-0.04em;margin-bottom:5px;}
+.tme .r-jtitle{font-size:0.8em;font-weight:300;color:#aaa;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:14px;}
+.tme .r-crow{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:0.75em;color:#999;}
+.tme .r-body{padding:26px 48px 40px;display:grid;grid-template-columns:1fr 196px;gap:0 48px;}
+.tme .r-sec-title{font-size:0.7em;letter-spacing:0.18em;text-transform:uppercase;padding-bottom:4px;border-bottom:1px solid;margin-bottom:12px;font-family:'Lato',sans-serif;font-weight:700;}
+.tme .r-etitle{font-size:0.87em;font-weight:700;color:#111;}
+.tme .r-org{font-size:0.77em;color:#aaa;font-style:normal;}
+.tme .r-desc{color:#666;}
+.tme .r-sum{font-size:0.8em;color:#666;margin-bottom:22px;}
+.tme .r-aside-h{font-size:0.6em;letter-spacing:0.15em;text-transform:uppercase;color:#ccc;font-weight:700;}
+.tme .r-chip{border-radius:0;}
+
+/* ── EMBER: italic accent stripe ── */
+.tem .r-hdr{padding:34px 44px 26px;border-left:6px solid;position:relative;overflow:hidden;}
+.tem .r-hdr::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(0,0,0,0.015),rgba(0,0,0,0.015) 1px,transparent 1px,transparent 8px);}
+.tem .r-name{font-size:2.1em;color:#111;letter-spacing:-0.03em;margin-bottom:4px;font-style:italic;}
+.tem .r-jtitle{font-size:0.84em;font-weight:700;letter-spacing:0.04em;margin-bottom:13px;}
+.tem .r-crow{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:0.76em;color:#777;}
+.tem .r-body{display:grid;grid-template-columns:1fr 228px;}
+.tem .r-main{padding:24px 30px 34px 44px;}
+.tem .r-aside{padding:24px 26px 34px 20px;background:#fafaf8;border-left:1px solid #eee;}
+.tem .r-sec-title{font-size:0.96em;padding-bottom:4px;border-bottom:2px solid;margin-bottom:12px;font-style:italic;}
+.tem .r-etitle{font-size:0.87em;font-weight:700;color:#111;}
+.tem .r-org{font-size:0.77em;color:#999;}
+.tem .r-desc{color:#555;}
+.tem .r-sum{font-size:0.81em;color:#555;margin-bottom:16px;}
+.tem .r-aside-h{color:#bbb;}
+
+/* ── PRISM: split dark/light ── */
+.tpr .r-hdr{display:grid;grid-template-columns:260px 1fr;min-height:155px;}
+.tpr .r-hdr-l{padding:34px 26px 26px 36px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;}
+.tpr .r-hdr-r{background:#fff;padding:26px 34px 26px 24px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:1px solid #eee;}
+.tpr .r-name{font-size:1.65em;color:#fff;margin-bottom:3px;letter-spacing:-0.02em;}
+.tpr .r-jtitle{font-size:0.7em;color:rgba(255,255,255,0.45);letter-spacing:0.16em;text-transform:uppercase;}
+.tpr .r-sum-hdr{font-size:0.79em;color:#666;line-height:1.7;}
+.tpr .r-cright{font-size:0.74em;color:#999;display:flex;flex-direction:column;gap:4px;margin-top:10px;}
+.tpr .r-cright-item{display:flex;gap:5px;align-items:center;}
+.tpr .r-body{display:grid;grid-template-columns:260px 1fr;}
+.tpr .r-lbody{padding:22px 26px 34px 36px;}
+.tpr .r-ls-h{font-size:0.6em;font-weight:800;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:7px;}
+.tpr .r-ls{margin-bottom:20px;}
+.tpr .r-sb-track{background:rgba(255,255,255,0.08);}
+.tpr .r-sb-row{color:rgba(255,255,255,0.5);font-size:0.73em;}
+.tpr .r-chip{border-color:rgba(255,255,255,0.15);color:rgba(255,255,255,0.65);background:rgba(255,255,255,0.05);}
+.tpr .r-lr{color:rgba(255,255,255,0.6);font-size:0.76em;}
+.tpr .r-cert{border-color:rgba(255,255,255,0.18);color:rgba(255,255,255,0.58);}
+.tpr .r-cert-n{color:#fff;}
+.tpr .r-rbody{padding:22px 34px 34px 24px;}
+.tpr .r-sec-title{font-size:0.95em;padding-bottom:4px;border-bottom:2px solid;margin-bottom:12px;}
+.tpr .r-etitle{font-size:0.87em;font-weight:700;color:#111;}
+.tpr .r-org{font-size:0.77em;color:#999;}
+.tpr .r-desc{color:#555;}
+
+/* ── VERSO: big typographic ── */
+.tve .r-hdr{padding:52px 52px 26px;position:relative;}
+.tve .r-hdr-line{position:absolute;top:0;left:52px;right:52px;height:4px;}
+.tve .r-name{letter-spacing:-0.05em;line-height:1;margin-bottom:0;}
+.tve .r-name-big{font-size:3.1em;color:#111;}
+.tve .r-name-big em{font-style:italic;opacity:0.45;}
+.tve .r-jtitle{font-family:'Lato',sans-serif;font-size:0.79em;font-weight:300;color:#bbb;letter-spacing:0.1em;text-transform:uppercase;margin:8px 0 14px;}
+.tve .r-crow{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:0.74em;color:#aaa;border-top:1px solid #eee;padding-top:12px;}
+.tve .r-body{padding:22px 52px 46px;display:grid;grid-template-columns:1fr 196px;gap:0 52px;}
+.tve .r-sec-title{font-size:0.7em;font-family:'Lato',sans-serif;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#bbb;padding-bottom:4px;border-bottom:1px solid #eee;margin-bottom:13px;}
+.tve .r-etitle{font-size:0.88em;font-weight:700;color:#111;font-family:'Playfair Display',serif;}
+.tve .r-org{font-size:0.77em;color:#aaa;font-style:normal;}
+.tve .r-desc{color:#666;}
+.tve .r-sum{font-size:0.8em;color:#777;margin-bottom:22px;font-style:italic;}
+.tve .r-aside-h{font-size:0.6em;font-family:'Lato',sans-serif;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#ccc;}
+
+/* ── NOVA: bold magazine ── */
+.tnv .r-hdr{display:grid;grid-template-columns:1fr 1fr;}
+.tnv .r-hdr-l{padding:40px 28px 32px 40px;display:flex;flex-direction:column;justify-content:flex-end;}
+.tnv .r-hdr-r{padding:40px 40px 32px 28px;background:#f7f7f5;display:flex;flex-direction:column;justify-content:flex-end;}
+.tnv .r-name{font-size:2.6em;color:#111;letter-spacing:-0.04em;margin-bottom:5px;}
+.tnv .r-jtitle{font-size:0.82em;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:0;}
+.tnv .r-sum-hdr{font-size:0.8em;color:#666;line-height:1.7;margin-bottom:14px;}
+.tnv .r-cright2{font-size:0.75em;color:#888;}
+.tnv .r-cright2 div{margin-bottom:4px;display:flex;gap:5px;align-items:center;}
+.tnv .r-body{padding:28px 40px 40px;display:grid;grid-template-columns:1fr 220px;gap:0 44px;}
+.tnv .r-sec-title{font-size:0.95em;padding-bottom:5px;border-bottom:3px solid;margin-bottom:13px;letter-spacing:-0.01em;}
+.tnv .r-etitle{font-size:0.88em;font-weight:700;color:#111;}
+.tnv .r-org{font-size:0.78em;color:#999;}
+.tnv .r-desc{color:#555;}
+.tnv .r-sum{font-size:0.82em;color:#555;margin-bottom:18px;}
+.tnv .r-aside-h{color:#ccc;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(12px);background:#0d1117;color:var(--t1);border:1px solid var(--bm);padding:9px 18px;border-radius:100px;font-size:0.78rem;font-weight:700;opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;z-index:9999;display:flex;align-items:center;gap:7px;box-shadow:0 4px 24px rgba(0,0,0,0.4);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast-dot{width:7px;height:7px;border-radius:50%;background:var(--gn);flex-shrink:0;}
+@media print{.topbar,.icon-rail,.form-panel,.preview-toolbar,.toast{display:none!important;}.app-layout{display:block;height:auto;}.preview-panel{background:#fff;overflow:visible;}.preview-canvas{padding:0;background:#fff;display:block;}.resume-paper{box-shadow:none!important;min-width:auto!important;width:100%!important;}body{overflow:auto;background:#fff;}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">BS</div>
+    <div class="logo-text">
+      <div class="logo-name">BS Resume Master</div>
+      <div class="logo-sub">Professional Builder</div>
+    </div>
+  </div>
+  <div class="breadcrumb">
+    <span style="opacity:0.5">My Resumes</span>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-cur" id="bc">Untitled Resume</span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-ghost" onclick="clearAll()">&#8635; Reset</button>
+    <button class="btn btn-ghost" onclick="window.print()">&#9113; Print</button>
+    <button class="btn btn-blue" onclick="downloadHTML()">&#8595; Download</button>
+    <button class="btn btn-green" onclick="downloadHTML()">Export HTML</button>
+  </div>
+</header>
+
+<div class="app-layout">
+  <nav class="icon-rail">
+    <button class="rail-btn active" onclick="showSec('personal',this)">&#128100;<span class="tip">Personal</span></button>
+    <button class="rail-btn" onclick="showSec('experience',this)">&#128188;<span class="tip">Experience</span></button>
+    <button class="rail-btn" onclick="showSec('education',this)">&#127891;<span class="tip">Education</span></button>
+    <button class="rail-btn" onclick="showSec('skills',this)">&#9889;<span class="tip">Skills</span></button>
+    <button class="rail-btn" onclick="showSec('extras',this)">&#10022;<span class="tip">Extras</span></button>
+    <div class="rail-sep"></div>
+    <button class="rail-btn" onclick="showSec('design',this)">&#127912;<span class="tip">Design</span></button>
+  </nav>
+
+  <aside class="form-panel">
+    <div class="sec-nav">
+      <div class="sec-nav-ttl">Sections</div>
+      <div class="sec-list">
+        <div class="sec-item active" id="nav-personal" onclick="showSec('personal',null,this)">
+          <div class="sec-item-ico">&#128100;</div><div class="sec-item-lbl">Personal Info</div><div class="sec-badge" id="bd-personal">&mdash;</div>
+        </div>
+        <div class="sec-item" id="nav-experience" onclick="showSec('experience',null,this)">
+          <div class="sec-item-ico">&#128188;</div><div class="sec-item-lbl">Experience</div><div class="sec-badge" id="bd-experience">0</div>
+        </div>
+        <div class="sec-item" id="nav-education" onclick="showSec('education',null,this)">
+          <div class="sec-item-ico">&#127891;</div><div class="sec-item-lbl">Education</div><div class="sec-badge" id="bd-education">0</div>
+        </div>
+        <div class="sec-item" id="nav-skills" onclick="showSec('skills',null,this)">
+          <div class="sec-item-ico">&#9889;</div><div class="sec-item-lbl">Skills &amp; Languages</div><div class="sec-badge" id="bd-skills">0</div>
+        </div>
+        <div class="sec-item" id="nav-extras" onclick="showSec('extras',null,this)">
+          <div class="sec-item-ico">&#10022;</div><div class="sec-item-lbl">Extras</div><div class="sec-badge" id="bd-extras">&mdash;</div>
+        </div>
+        <div class="sec-item" id="nav-design" onclick="showSec('design',null,this)">
+          <div class="sec-item-ico">&#127912;</div><div class="sec-item-lbl">Design &amp; Theme</div><div class="sec-badge" id="bd-design">&mdash;</div>
+        </div>
+      </div>
+    </div>
+    <div class="compl-bar">
+      <div><div class="compl-lbl">Completion</div><div class="compl-pct" id="cpct">0%</div></div>
+      <div class="compl-track"><div class="compl-fill" id="cfill" style="width:0%"></div></div>
+    </div>
+
+    <!-- PERSONAL -->
+    <div class="fc active" id="fc-personal">
+      <div class="fch"><div class="fch-ico">&#128100;</div><div><div class="fch-title">Personal Info</div><div class="fch-desc">Your identity on the resume</div></div></div>
+      <div class="fg"><label class="lbl">Full Name *</label><input type="text" id="f-name" placeholder="Alexandra Chen" oninput="update()"/></div>
+      <div class="fg"><label class="lbl">Professional Title *</label><input type="text" id="f-title" placeholder="Senior Product Designer" oninput="update()"/></div>
+      <div class="fg"><label class="lbl">Professional Summary</label><textarea id="f-summary" rows="4" placeholder="A compelling 2-3 sentence professional summary..." oninput="update()"></textarea></div>
+      <div class="fdiv"><span class="fdiv-lbl">Contact Details</span></div>
+      <div class="fgr">
+        <div class="fg"><label class="lbl">Email *</label><input type="email" id="f-email" placeholder="alex@email.com" oninput="update()"/></div>
+        <div class="fg"><label class="lbl">Phone</label><input type="tel" id="f-phone" placeholder="+1 555 000 0000" oninput="update()"/></div>
+      </div>
+      <div class="fgr">
+        <div class="fg"><label class="lbl">Location</label><input type="text" id="f-location" placeholder="New York, NY" oninput="update()"/></div>
+        <div class="fg"><label class="lbl">LinkedIn</label><input type="url" id="f-linkedin" placeholder="linkedin.com/in/you" oninput="update()"/></div>
+      </div>
+      <div class="fgr">
+        <div class="fg"><label class="lbl">Portfolio</label><input type="url" id="f-website" placeholder="yoursite.com" oninput="update()"/></div>
+        <div class="fg"><label class="lbl">GitHub</label><input type="url" id="f-github" placeholder="github.com/you" oninput="update()"/></div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="fc" id="fc-experience">
+      <div class="fch"><div class="fch-ico">&#128188;</div><div><div class="fch-title">Work Experience</div><div class="fch-desc">Most recent first</div></div></div>
+      <div id="exp-list"></div>
+      <button class="btn-add" onclick="addExp()">+ Add Experience</button>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="fc" id="fc-education">
+      <div class="fch"><div class="fch-ico">&#127891;</div><div><div class="fch-title">Education</div><div class="fch-desc">Degrees, diplomas, courses</div></div></div>
+      <div id="edu-list"></div>
+      <button class="btn-add" onclick="addEdu()">+ Add Education</button>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="fc" id="fc-skills">
+      <div class="fch"><div class="fch-ico">&#9889;</div><div><div class="fch-title">Skills &amp; Languages</div><div class="fch-desc">Technical &amp; soft skills</div></div></div>
+      <div class="fg"><label class="lbl">Add Skill (comma-separate or Enter)</label>
+        <div class="ski-wrap">
+          <input type="text" id="sk-input" placeholder="React, Python, Figma..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSkill();}"/>
+          <select id="sk-lvl"><option value="Expert">Expert</option><option value="Advanced">Advanced</option><option value="Intermediate" selected>Intermediate</option><option value="Beginner">Beginner</option></select>
+          <button class="btn btn-blue btn-sm" onclick="addSkill()">Add</button>
+        </div>
+      </div>
+      <div class="cloud" id="skill-cloud"></div>
+      <div class="fdiv" style="margin-top:18px"><span class="fdiv-lbl">Languages</span></div>
+      <div id="lang-list"></div>
+      <button class="btn-add" onclick="addLang()">+ Add Language</button>
+    </div>
+
+    <!-- EXTRAS -->
+    <div class="fc" id="fc-extras">
+      <div class="fch"><div class="fch-ico">&#10022;</div><div><div class="fch-title">Extras</div><div class="fch-desc">Certs, projects, awards</div></div></div>
+      <div class="fdiv" style="margin-top:0"><span class="fdiv-lbl">Certifications</span></div>
+      <div id="cert-list"></div>
+      <button class="btn-add" onclick="addCert()">+ Add Certification</button>
+      <div class="fdiv"><span class="fdiv-lbl">Projects</span></div>
+      <div id="proj-list"></div>
+      <button class="btn-add" onclick="addProj()">+ Add Project</button>
+      <div class="fdiv"><span class="fdiv-lbl">Awards &amp; Honors</span></div>
+      <div class="fg"><textarea id="f-awards" rows="3" placeholder="&#8226; Dean's List 2022&#10;&#8226; Best Design Award 2023" oninput="update()"></textarea></div>
+      <div class="fdiv"><span class="fdiv-lbl">Interests</span></div>
+      <div class="fg"><input type="text" id="f-interests" placeholder="Photography, Rock Climbing..." oninput="update()"/></div>
+    </div>
+
+    <!-- DESIGN -->
+    <div class="fc" id="fc-design">
+      <div class="fch"><div class="fch-ico">&#127912;</div><div><div class="fch-title">Design &amp; Theme</div><div class="fch-desc">Templates and colors</div></div></div>
+      <div class="fdiv" style="margin-top:0"><span class="fdiv-lbl">Template (7 designs)</span></div>
+      <div class="tpl-grid" id="tpl-grid"></div>
+      <div class="fdiv"><span class="fdiv-lbl">Accent Color</span></div>
+      <div class="color-row">
+        <div class="csw active" style="background:#1a2340" onclick="setColor('#1a2340',this)"></div>
+        <div class="csw" style="background:#2c3e50" onclick="setColor('#2c3e50',this)"></div>
+        <div class="csw" style="background:#c0392b" onclick="setColor('#c0392b',this)"></div>
+        <div class="csw" style="background:#e67e22" onclick="setColor('#e67e22',this)"></div>
+        <div class="csw" style="background:#27ae60" onclick="setColor('#27ae60',this)"></div>
+        <div class="csw" style="background:#8e44ad" onclick="setColor('#8e44ad',this)"></div>
+        <div class="csw" style="background:#2980b9" onclick="setColor('#2980b9',this)"></div>
+        <div class="csw" style="background:#16a085" onclick="setColor('#16a085',this)"></div>
+        <div class="csw" style="background:#b8860b" onclick="setColor('#b8860b',this)"></div>
+        <div class="csw" style="background:#444" onclick="setColor('#444',this)"></div>
+      </div>
+      <div class="fdiv"><span class="fdiv-lbl">Font Scale</span></div>
+      <div class="fg"><label class="lbl">Size &nbsp;<span id="fslbl" style="color:#6495ff;font-family:'IBM Plex Mono',monospace;text-transform:none;letter-spacing:0">100%</span></label>
+        <input type="range" id="font-scale" min="80" max="115" value="100" oninput="setFs(this.value)"/>
+      </div>
+      <div class="fdiv"><span class="fdiv-lbl">Options</span></div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <label class="checkrow"><input type="checkbox" id="opt-bars" checked onchange="update()"/><span>Show skill level bars</span></label>
+        <label class="checkrow"><input type="checkbox" id="opt-icons" checked onchange="update()"/><span>Show contact icons</span></label>
+        <label class="checkrow"><input type="checkbox" id="opt-photo" onchange="update()"/><span>Show photo placeholder</span></label>
+      </div>
+    </div>
+  </aside>
+
+  <main class="preview-panel">
+    <div class="preview-toolbar">
+      <div class="preview-toolbar-left">
+        <div class="preview-label">Live Preview</div>
+        <div class="preview-zoom">A4 &middot; 740px</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="window.print()">&#9113; Print</button>
+      <button class="btn btn-green btn-sm" onclick="downloadHTML()">&#8595; Download</button>
+    </div>
+    <div class="preview-canvas">
+      <div class="resume-paper" id="resume-paper"></div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg"></span></div>
+
+<script>
+const TPLS=[
+  {id:'oxford',name:'Oxford',badge:'Classic',bc:'badge-classic',color:'#1a2340'},
+  {id:'slate',name:'Slate',badge:'Sidebar',bc:'badge-free',color:'#2c3e50'},
+  {id:'mercury',name:'Mercury',badge:'Editorial',bc:'badge-free',color:'#c0392b'},
+  {id:'ember',name:'Ember',badge:'Accent',bc:'badge-classic',color:'#e67e22'},
+  {id:'prism',name:'Prism',badge:'Split',bc:'badge-free',color:'#1a2340'},
+  {id:'verso',name:'Verso',badge:'Typographic',bc:'badge-free',color:'#333'},
+  {id:'nova',name:'Nova',badge:'Magazine',bc:'badge-classic',color:'#8e44ad'},
+];
+
+let S={tpl:'oxford',color:'#1a2340',fs:100,exp:[],edu:[],skills:[],langs:[],certs:[],projs:[]};
+let IDS={exp:0,edu:0,lang:0,cert:0,proj:0};
+
+function showSec(id,railBtn,navItem){
+  document.querySelectorAll('.fc').forEach(f=>f.classList.remove('active'));
+  document.getElementById('fc-'+id).classList.add('active');
+  document.querySelectorAll('.sec-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById('nav-'+id).classList.add('active');
+  document.querySelectorAll('.rail-btn').forEach(r=>r.classList.remove('active'));
+  if(railBtn){railBtn.classList.add('active');}
+  else{const ids=['personal','experience','education','skills','extras','design'];const i=ids.indexOf(id);const rb=document.querySelectorAll('.rail-btn')[i];if(rb)rb.classList.add('active');}
+}
+
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function v(id){const el=document.getElementById(id);if(!el)return'';return el.type==='checkbox'?el.checked:el.value.trim();}
+function fmtDesc(t){
+  if(!t)return'';
+  const ls=t.split('\n').filter(l=>l.trim());
+  if(!ls.length)return'';
+  if(ls.some(l=>l.trim().startsWith('\u2022')||l.trim().startsWith('-')))
+    return'<ul>'+ls.map(l=>'<li>'+esc(l.replace(/^[\u2022\-]\s*/,'').trim())+'</li>').join('')+'</ul>';
+  return ls.map(l=>'<p>'+esc(l)+'</p>').join('');
+}
+function lvlPct(l){return{Expert:92,Advanced:74,Intermediate:54,Beginner:30}[l]||54;}
+
+function addExp(){S.exp.push({id:++IDS.exp,title:'',org:'',loc:'',from:'',to:'',cur:false,desc:''});renderExp();}
+function removeExp(id){S.exp=S.exp.filter(e=>e.id!==id);renderExp();update();}
+function renderExp(){
+  const el=document.getElementById('exp-list');
+  if(!S.exp.length){el.innerHTML='<div class="empty"><div class="empty-icon">&#128188;</div><div class="empty-txt">No experience yet<br/>Click below to add</div></div>';setBadge('experience',0);return;}
+  el.innerHTML='';
+  S.exp.forEach((e,i)=>{
+    const d=document.createElement('div');d.className='ic';
+    d.innerHTML='<div class="ic-head"><span class="ic-num">EXP '+String(i+1).padStart(2,'0')+'</span><button class="ic-del" onclick="removeExp('+e.id+')">&#10005; Remove</button></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">Job Title *</label><input type="text" value="'+esc(e.title)+'" placeholder="Senior Designer" oninput="S.exp['+i+'].title=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Company *</label><input type="text" value="'+esc(e.org)+'" placeholder="Acme Inc" oninput="S.exp['+i+'].org=this.value;update()"/></div></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">Location</label><input type="text" value="'+esc(e.loc)+'" placeholder="New York, NY" oninput="S.exp['+i+'].loc=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Currently here?</label><label class="checkrow" style="margin-top:5px"><input type="checkbox" '+(e.cur?'checked':'')+' onchange="S.exp['+i+'].cur=this.checked;update()"/><span>Working here now</span></label></div></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">From</label><input type="text" value="'+esc(e.from)+'" placeholder="Jan 2021" oninput="S.exp['+i+'].from=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">To</label><input type="text" value="'+esc(e.to)+'" placeholder="Mar 2024" '+(e.cur?'disabled':'')+' oninput="S.exp['+i+'].to=this.value;update()"/></div></div>'
+      +'<div class="fg"><label class="lbl">Responsibilities &amp; Achievements</label><textarea rows="4" placeholder="&#8226; Led redesign increasing conversion 22%&#10;&#8226; Managed team of 4 designers" oninput="S.exp['+i+'].desc=this.value;update()">'+esc(e.desc)+'</textarea></div>';
+    el.appendChild(d);
+  });
+  setBadge('experience',S.exp.length);
+}
+
+function addEdu(){S.edu.push({id:++IDS.edu,degree:'',field:'',school:'',loc:'',from:'',to:'',gpa:'',desc:''});renderEdu();}
+function removeEdu(id){S.edu=S.edu.filter(e=>e.id!==id);renderEdu();update();}
+function renderEdu(){
+  const el=document.getElementById('edu-list');
+  if(!S.edu.length){el.innerHTML='<div class="empty"><div class="empty-icon">&#127891;</div><div class="empty-txt">No education yet</div></div>';setBadge('education',0);return;}
+  el.innerHTML='';
+  S.edu.forEach((e,i)=>{
+    const d=document.createElement('div');d.className='ic';
+    d.innerHTML='<div class="ic-head"><span class="ic-num">EDU '+String(i+1).padStart(2,'0')+'</span><button class="ic-del" onclick="removeEdu('+e.id+')">&#10005; Remove</button></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">Degree</label><input type="text" value="'+esc(e.degree)+'" placeholder="Bachelor of Science" oninput="S.edu['+i+'].degree=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Field of Study</label><input type="text" value="'+esc(e.field)+'" placeholder="Computer Science" oninput="S.edu['+i+'].field=this.value;update()"/></div></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">School *</label><input type="text" value="'+esc(e.school)+'" placeholder="MIT" oninput="S.edu['+i+'].school=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Location</label><input type="text" value="'+esc(e.loc)+'" placeholder="Cambridge, MA" oninput="S.edu['+i+'].loc=this.value;update()"/></div></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">From</label><input type="text" value="'+esc(e.from)+'" placeholder="2018" oninput="S.edu['+i+'].from=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">To / Expected</label><input type="text" value="'+esc(e.to)+'" placeholder="2022" oninput="S.edu['+i+'].to=this.value;update()"/></div></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">GPA</label><input type="text" value="'+esc(e.gpa)+'" placeholder="3.8 / 4.0" oninput="S.edu['+i+'].gpa=this.value;update()"/></div><div class="fg"></div></div>'
+      +'<div class="fg"><label class="lbl">Activities / Honors</label><textarea rows="2" placeholder="Dean's List, Thesis..." oninput="S.edu['+i+'].desc=this.value;update()">'+esc(e.desc)+'</textarea></div>';
+    el.appendChild(d);
+  });
+  setBadge('education',S.edu.length);
+}
+
+function addSkill(){
+  const inp=document.getElementById('sk-input');const lvl=document.getElementById('sk-lvl').value;const val=inp.value.trim();
+  if(!val)return;val.split(',').forEach(s=>{const v=s.trim();if(v)S.skills.push({name:v,level:lvl});});inp.value='';
+  renderSkills();update();
+}
+function removeSkill(i){S.skills.splice(i,1);renderSkills();update();}
+function renderSkills(){
+  const el=document.getElementById('skill-cloud');
+  if(!S.skills.length){el.innerHTML='<span style="font-size:0.73rem;color:#3d4566;font-style:italic">Type above and press Enter</span>';setBadge('skills',0);return;}
+  el.innerHTML='';
+  const lvlMap={Expert:'lv-e',Advanced:'lv-a',Intermediate:'lv-i',Beginner:'lv-b'};
+  S.skills.forEach((s,i)=>{
+    const t=document.createElement('div');t.className='chip';
+    t.innerHTML=esc(s.name)+'<span class="chip-lvl '+( lvlMap[s.level]||'lv-i')+'">'+s.level.substring(0,3)+'</span><span class="chip-x" onclick="removeSkill('+i+')">&#10005;</span>';
+    el.appendChild(t);
+  });
+  setBadge('skills',S.skills.length);
+}
+
+function addLang(){S.langs.push({id:++IDS.lang,name:'',level:'Fluent'});renderLangs();}
+function removeLang(id){S.langs=S.langs.filter(l=>l.id!==id);renderLangs();update();}
+function renderLangs(){
+  const el=document.getElementById('lang-list');
+  if(!S.langs.length){el.innerHTML='<div class="empty"><div class="empty-icon">&#127758;</div><div class="empty-txt">No languages added</div></div>';return;}
+  el.innerHTML='';
+  S.langs.forEach((l,i)=>{
+    const d=document.createElement('div');d.className='ic';
+    d.innerHTML='<div class="ic-head"><span class="ic-num">LANG '+String(i+1).padStart(2,'0')+'</span><button class="ic-del" onclick="removeLang('+l.id+')">&#10005;</button></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">Language</label><input type="text" value="'+esc(l.name)+'" placeholder="Spanish" oninput="S.langs['+i+'].name=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Proficiency</label><select onchange="S.langs['+i+'].level=this.value;update()">'+['Native','Fluent','Professional','Intermediate','Basic'].map(o=>'<option '+(l.level===o?'selected':'')+'>'+o+'</option>').join('')+'</select></div></div>';
+    el.appendChild(d);
+  });
+}
+
+function addCert(){S.certs.push({id:++IDS.cert,name:'',issuer:'',date:''});renderCerts();}
+function removeCert(id){S.certs=S.certs.filter(c=>c.id!==id);renderCerts();update();}
+function renderCerts(){
+  const el=document.getElementById('cert-list');
+  if(!S.certs.length){el.innerHTML='<div class="empty"><div class="empty-icon">&#127941;</div><div class="empty-txt">No certifications yet</div></div>';return;}
+  el.innerHTML='';
+  S.certs.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='ic';
+    d.innerHTML='<div class="ic-head"><span class="ic-num">CERT '+String(i+1).padStart(2,'0')+'</span><button class="ic-del" onclick="removeCert('+c.id+')">&#10005;</button></div>'
+      +'<div class="fg"><label class="lbl">Certificate Name *</label><input type="text" value="'+esc(c.name)+'" placeholder="AWS Solutions Architect" oninput="S.certs['+i+'].name=this.value;update()"/></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">Issuer</label><input type="text" value="'+esc(c.issuer)+'" placeholder="Amazon Web Services" oninput="S.certs['+i+'].issuer=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Year</label><input type="text" value="'+esc(c.date)+'" placeholder="2024" oninput="S.certs['+i+'].date=this.value;update()"/></div></div>';
+    el.appendChild(d);
+  });
+}
+
+function addProj(){S.projs.push({id:++IDS.proj,name:'',role:'',url:'',desc:''});renderProjs();}
+function removeProj(id){S.projs=S.projs.filter(p=>p.id!==id);renderProjs();update();}
+function renderProjs(){
+  const el=document.getElementById('proj-list');
+  if(!S.projs.length){el.innerHTML='<div class="empty"><div class="empty-icon">&#128640;</div><div class="empty-txt">No projects yet</div></div>';return;}
+  el.innerHTML='';
+  S.projs.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='ic';
+    d.innerHTML='<div class="ic-head"><span class="ic-num">PROJ '+String(i+1).padStart(2,'0')+'</span><button class="ic-del" onclick="removeProj('+p.id+')">&#10005;</button></div>'
+      +'<div class="fgr"><div class="fg"><label class="lbl">Project Name *</label><input type="text" value="'+esc(p.name)+'" placeholder="HealthTrack App" oninput="S.projs['+i+'].name=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Role</label><input type="text" value="'+esc(p.role)+'" placeholder="Lead Developer" oninput="S.projs['+i+'].role=this.value;update()"/></div></div>'
+      +'<div class="fg"><label class="lbl">URL</label><input type="url" value="'+esc(p.url)+'" placeholder="github.com/you/proj" oninput="S.projs['+i+'].url=this.value;update()"/></div>'
+      +'<div class="fg"><label class="lbl">Description</label><textarea rows="2" oninput="S.projs['+i+'].desc=this.value;update()">'+esc(p.desc)+'</textarea></div>';
+    el.appendChild(d);
+  });
+}
+
+function buildTplGrid(){
+  const g=document.getElementById('tpl-grid');g.innerHTML='';
+  const thumbs={
+    oxford:'<div style="height:28%;background:#1a2340;padding:5px 7px;display:flex;align-items:flex-end"><div><div style="height:4px;background:#fff;border-radius:1px;width:60%;margin-bottom:2px"></div><div style="height:2px;background:rgba(255,255,255,0.35);width:38%;border-radius:1px"></div></div></div><div style="display:grid;grid-template-columns:1fr 0.65fr;flex:1;padding:3px;gap:2px"><div style="background:#eee;border-radius:1px"></div><div style="background:#f8f8f8;border-radius:1px"></div></div>',
+    slate:'<div style="display:grid;grid-template-columns:0.65fr 1fr;height:100%"><div style="background:#2c3e50;padding:5px;display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.15)"></div><div style="height:2px;background:rgba(255,255,255,0.2);width:70%;border-radius:1px"></div><div style="height:2px;background:rgba(255,255,255,0.1);width:50%;border-radius:1px"></div></div><div style="background:#fff;padding:4px;display:flex;flex-direction:column;gap:2px"><div style="height:2px;background:#eee;border-radius:1px"></div><div style="height:2px;background:#eee;border-radius:1px;width:80%"></div></div></div>',
+    mercury:'<div style="height:27%;border-bottom:2px solid #c0392b;padding:4px 7px;display:flex;flex-direction:column;justify-content:flex-end"><div style="height:5px;background:#111;border-radius:1px;width:58%;margin-bottom:2px"></div><div style="height:2px;background:#ccc;width:38%;border-radius:1px"></div></div><div style="display:grid;grid-template-columns:1fr 0.5fr;flex:1;padding:4px;gap:4px"><div style="background:#f0f0f0;border-radius:1px"></div><div style="background:#f8f8f8;border-radius:1px"></div></div>',
+    ember:'<div style="height:28%;border-left:4px solid #e67e22;padding:4px 7px;display:flex;flex-direction:column;justify-content:flex-end"><div style="height:5px;background:#111;border-radius:1px;width:58%;margin-bottom:2px;font-style:italic"></div><div style="height:2px;background:#e67e22;width:36%;border-radius:1px"></div></div><div style="display:grid;grid-template-columns:1fr 0.65fr;flex:1;padding:3px;gap:2px"><div style="background:#f0f0f0;border-radius:1px"></div><div style="background:#fafaf8;border-radius:1px;border-left:1px solid #eee"></div></div>',
+    prism:'<div style="display:grid;grid-template-columns:0.65fr 1fr;height:30%"><div style="background:#1a1a2e;padding:4px 6px;display:flex;align-items:flex-end"><div><div style="height:3px;background:#fff;width:58%;border-radius:1px;margin-bottom:1px"></div><div style="height:2px;background:rgba(255,255,255,0.3);width:38%;border-radius:1px"></div></div></div><div style="background:#fff;border-bottom:1px solid #eee;padding:4px 4px 2px"><div style="height:2px;background:#eee;width:80%;border-radius:1px;margin-bottom:2px"></div><div style="height:2px;background:#eee;width:58%;border-radius:1px"></div></div></div><div style="display:grid;grid-template-columns:0.65fr 1fr;flex:1"><div style="background:#1a2340"></div><div style="background:#fff;padding:3px;display:flex;flex-direction:column;gap:2px"><div style="height:2px;background:#eee;border-radius:1px"></div><div style="height:2px;background:#eee;border-radius:1px;width:78%"></div></div></div>',
+    verso:'<div style="height:34%;padding:5px 8px;border-top:3px solid #333;display:flex;flex-direction:column;justify-content:flex-end"><div style="height:8px;background:#111;border-radius:1px;width:72%;margin-bottom:3px"></div><div style="height:1px;background:#ddd;width:100%;border-radius:1px"></div></div><div style="display:grid;grid-template-columns:1fr 0.5fr;flex:1;padding:3px;gap:4px"><div style="background:#f0f0f0;border-radius:1px"></div><div style="background:#f8f8f8;border-radius:1px"></div></div>',
+    nova:'<div style="display:grid;grid-template-columns:1fr 1fr;height:32%"><div style="background:#fff;padding:5px 6px;display:flex;flex-direction:column;justify-content:flex-end"><div style="height:5px;background:#111;border-radius:1px;width:65%;margin-bottom:2px"></div><div style="height:2px;background:#8e44ad;width:45%;border-radius:1px"></div></div><div style="background:#f5f5f3;padding:5px 6px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:7px"><div style="height:2px;background:#ddd;width:80%;border-radius:1px;margin-bottom:2px"></div><div style="height:2px;background:#ddd;width:60%;border-radius:1px"></div></div></div><div style="display:grid;grid-template-columns:1fr 0.6fr;flex:1;padding:3px;gap:3px"><div style="background:#f0f0f0;border-radius:1px"></div><div style="background:#f8f8f8;border-radius:1px"></div></div>',
+  };
+  TPLS.forEach(t=>{
+    const c=document.createElement('div');c.className='tpl-card'+(t.id===S.tpl?' active':'');
+    c.onclick=()=>{document.querySelectorAll('.tpl-card').forEach(x=>x.classList.remove('active'));c.classList.add('active');S.tpl=t.id;renderResume();};
+    c.innerHTML='<div class="tpl-preview" style="background:#f5f5f5;display:flex;flex-direction:column;">'+thumbs[t.id]+'</div><div class="tpl-foot"><span class="tpl-name">'+t.name+'</span><span class="tpl-badge '+t.bc+'">'+t.badge+'</span></div>';
+    g.appendChild(c);
+  });
+}
+
+function setColor(c,el){S.color=c;document.querySelectorAll('.csw').forEach(s=>s.classList.remove('active'));el.classList.add('active');renderResume();}
+function setFs(v){S.fs=v;document.getElementById('fslbl').textContent=v+'%';document.getElementById('resume-paper').style.fontSize=(v/100)+'rem';}
+function setBadge(sec,count){const el=document.getElementById('bd-'+sec);if(!el)return;if(typeof count==='number'){el.textContent=count;el.className='sec-badge'+(count>0?' has-data':'');}else{el.textContent=count;el.className='sec-badge';}}
+
+function calcCompletion(){
+  const chks=[[v('f-name'),15],[v('f-title'),10],[v('f-email'),10],[v('f-summary'),10],[S.exp.length,25],[S.edu.length,15],[S.skills.length,10],[v('f-phone')||v('f-location'),5]];
+  let sc=0,mx=0;chks.forEach(([val,pts])=>{mx+=pts;if(val)sc+=pts;});
+  const p=Math.round(sc/mx*100);
+  document.getElementById('cpct').textContent=p+'%';document.getElementById('cfill').style.width=p+'%';
+  document.getElementById('bc').textContent=v('f-name')||'Untitled Resume';
+}
+
+function renderResume(){
+  const paper=document.getElementById('resume-paper');
+  const ac=S.color;const sl=v('opt-bars');const si=v('opt-icons');const sp=v('opt-photo');
+  const nm=v('f-name')||'<span style="opacity:0.25;font-style:italic">Your Name</span>';
+  const tt=v('f-title')||'<span style="opacity:0.25;font-style:italic">Job Title</span>';
+  const sum=v('f-summary');
+  const cds=[['\u2709',v('f-email')],['\u260e',v('f-phone')],['\u29d6',v('f-location')],['in',v('f-linkedin')],['\u2295',v('f-website')],['\u2325',v('f-github')]].filter(([,val])=>val);
+  const crow=cds.map(([ic,val])=>'<span class="r-ci">'+(si?'<strong style="opacity:0.55;font-size:0.82em">'+ic+'</strong> ':'')+esc(val)+'</span>').join('');
+
+  const expH=S.exp.length?S.exp.map(e=>'<div class="r-entry"><div class="r-ehead"><div class="r-etitle">'+esc(e.title||'<em style="opacity:0.3">Position</em>')+'</div><div class="r-date">'+esc(e.from)+(e.from&&(e.to||e.cur)?' &ndash; ':'')+(e.cur?'<strong>Present</strong>':esc(e.to))+'</div></div><div class="r-org">'+esc(e.org)+(e.loc?' &middot; '+esc(e.loc):'')+'</div>'+(e.desc?'<div class="r-desc">'+fmtDesc(e.desc)+'</div>':'')+'</div>').join(''):'<div class="r-ph">Add work experience &rarr;</div>';
+  const eduH=S.edu.length?S.edu.map(e=>'<div class="r-entry"><div class="r-ehead"><div class="r-etitle">'+esc(e.degree)+(e.field?' in '+esc(e.field):'')+'</div><div class="r-date">'+esc(e.from)+(e.from&&e.to?' &ndash; ':'')+esc(e.to)+'</div></div><div class="r-org">'+esc(e.school)+(e.loc?' &middot; '+esc(e.loc):'')+'</div>'+(e.gpa?'<div class="r-desc" style="font-size:0.9em">GPA: '+esc(e.gpa)+'</div>':'')+(e.desc?'<div class="r-desc">'+fmtDesc(e.desc)+'</div>':'')+'</div>').join(''):'<div class="r-ph">Add education &rarr;</div>';
+  const skBar=S.skills.map(s=>'<div class="r-sb-wrap"><div class="r-sb-row"><span>'+esc(s.name)+'</span><span style="opacity:0.5">'+s.level+'</span></div><div class="r-sb-track"><div class="r-sb-fill" style="width:'+lvlPct(s.level)+'%;background:'+ac+'"></div></div></div>').join('');
+  const skChip='<div class="r-chips">'+S.skills.map(s=>'<span class="r-chip" style="background:'+ac+'18;color:'+ac+';border-color:'+ac+'40">'+esc(s.name)+'</span>').join('')+'</div>';
+  const skH=S.skills.length?(sl?skBar:skChip):'<div class="r-ph" style="font-size:0.74em">Add skills &rarr;</div>';
+  const lgH=S.langs.length?S.langs.map(l=>'<div class="r-lr"><span>'+esc(l.name)+'</span><span>'+l.level+'</span></div>').join(''):'';
+  const ctH=S.certs.length?S.certs.map(c=>'<div class="r-cert" style="border-color:'+ac+'"><span class="r-cert-n">'+esc(c.name)+'</span>'+(c.issuer?'<span style="opacity:0.6">'+esc(c.issuer)+(c.date?' &middot; '+esc(c.date):'')+' </span>':'')+'</div>').join(''):'';
+  const prH=S.projs.length?S.projs.map(p=>'<div class="r-entry"><div class="r-ehead"><div class="r-etitle">'+esc(p.name)+'</div>'+(p.role?'<div class="r-date">'+esc(p.role)+'</div>':'')+'</div>'+(p.url?'<div class="r-org" style="font-style:normal">'+esc(p.url)+'</div>':'')+(p.desc?'<div class="r-desc">'+fmtDesc(p.desc)+'</div>':'')+'</div>').join(''):'';
+  const awH=v('f-awards')?'<div class="r-desc">'+fmtDesc(v('f-awards'))+'</div>':'';
+  const inH=v('f-interests')?'<div style="font-size:0.79em;color:#666">'+esc(v('f-interests'))+'</div>':'';
+
+  const asideH='<div style="margin-bottom:16px"><div class="r-aside-h" style="color:'+ac+'">Skills</div>'+skH+'</div>'
+    +(lgH?'<div style="margin-bottom:16px"><div class="r-aside-h" style="color:'+ac+'">Languages</div>'+lgH+'</div>':'')
+    +(ctH?'<div style="margin-bottom:16px"><div class="r-aside-h" style="color:'+ac+'">Certifications</div>'+ctH+'</div>':'')
+    +(inH?'<div style="margin-bottom:16px"><div class="r-aside-h" style="color:'+ac+'">Interests</div>'+inH+'</div>':'');
+
+  const secFn=(tit)=>'<div style="margin-bottom:18px"><div class="r-sec-title" style="color:'+ac+';border-color:'+ac+'">'+tit+'</div>';
+  const mainH=
+    (sum?'<div class="r-sum">'+esc(sum)+'</div>':'')
+    +secFn('Experience')+expH+'</div>'
+    +secFn('Education')+eduH+'</div>'
+    +(S.projs.length?secFn('Projects')+prH+'</div>':'')
+    +(awH?secFn('Awards')+awH+'</div>':'');
+
+  const tpl=S.tpl;
+  let inner='';
+
+  if(tpl==='oxford'){
+    paper.className='resume-paper tox';
+    inner='<div class="r-hdr" style="background:'+ac+'"><div style="position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.04)"></div>'
+      +(sp?'<div style="width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:12px">&#128100;</div>':'')
+      +'<div class="r-name">'+nm+'</div><div class="r-jtitle">'+tt+'</div><div class="r-crow">'+(crow||'<span style="opacity:0.3;font-style:italic">Add contact info</span>')+'</div></div>'
+      +'<div class="r-body"><div class="r-main">'+mainH+'</div><div class="r-aside">'+asideH+'</div></div>';
+  }
+  else if(tpl==='slate'){
+    paper.className='resume-paper tsl';
+    const sbBody='<div class="r-sb-sec"><div class="r-aside-h">Contact</div>'+cds.map(([ic,val])=>'<div class="r-ci" style="color:rgba(255,255,255,0.65);font-size:0.76em;margin-bottom:4px">'+(si?'<span style="opacity:0.4;font-size:0.85em">'+ic+'</span> ':'')+esc(val)+'</div>').join('')+'</div>'
+      +(S.skills.length?'<div class="r-sb-sec"><div class="r-aside-h">Skills</div>'+skH+'</div>':'')
+      +(lgH?'<div class="r-sb-sec"><div class="r-aside-h">Languages</div>'+lgH+'</div>':'')
+      +(ctH?'<div class="r-sb-sec"><div class="r-aside-h">Certifications</div>'+ctH+'</div>':'')
+      +(inH?'<div class="r-sb-sec"><div class="r-aside-h">Interests</div>'+inH+'</div>':'');
+    inner='<div class="r-sidebar" style="background:'+ac+'">'
+      +(sp?'<div class="r-photo">&#128100;</div>':'')
+      +'<div class="r-name">'+nm+'</div><div class="r-jtitle">'+tt+'</div>'+sbBody+'</div>'
+      +'<div class="r-main"><div class="r-main">'+mainH+'</div></div>';
+  }
+  else if(tpl==='mercury'){
+    paper.className='resume-paper tme';
+    inner='<div class="r-hdr" style="border-bottom:2px solid '+ac+'">'
+      +(sp?'<div style="width:62px;height:62px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:1.55rem;float:right;margin-left:14px">&#128100;</div>':'')
+      +'<div class="r-name">'+nm+'</div><div class="r-jtitle">'+tt+'</div><div class="r-crow">'+(crow||'')+'</div></div>'
+      +'<div class="r-body"><div>'+mainH+'</div><div>'+asideH+'</div></div>';
+  }
+  else if(tpl==='ember'){
+    paper.className='resume-paper tem';
+    inner='<div class="r-hdr" style="border-left-color:'+ac+'">'
+      +(sp?'<div style="width:66px;height:66px;border-radius:7px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;float:right;margin-left:14px;border:1px solid #eee">&#128100;</div>':'')
+      +'<div class="r-name">'+nm+'</div><div class="r-jtitle" style="color:'+ac+'">'+tt+'</div><div class="r-crow">'+(crow||'')+'</div></div>'
+      +'<div class="r-body"><div class="r-main">'+mainH+'</div><div class="r-aside">'+asideH+'</div></div>';
+  }
+  else if(tpl==='prism'){
+    paper.className='resume-paper tpr';
+    const lbody='<div style="margin-bottom:18px"><div class="r-ls-h">Skills</div>'+skH+'</div>'
+      +(lgH?'<div style="margin-bottom:18px"><div class="r-ls-h">Languages</div>'+lgH+'</div>':'')
+      +(ctH?'<div style="margin-bottom:18px"><div class="r-ls-h">Certifications</div>'+ctH+'</div>':'')
+      +(inH?'<div style="margin-bottom:18px"><div class="r-ls-h">Interests</div>'+inH+'</div>':'');
+    inner='<div class="r-hdr"><div class="r-hdr-l" style="background:linear-gradient(155deg,'+ac+','+ac+'dd)">'
+      +(sp?'<div style="width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,0.1);border:2px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:1.45rem;margin-bottom:12px">&#128100;</div>':'')
+      +'<div class="r-name">'+nm+'</div><div class="r-jtitle">'+tt+'</div></div>'
+      +'<div class="r-hdr-r">'+(sum?'<div class="r-sum-hdr">'+esc(sum)+'</div>':'')
+      +'<div class="r-cright">'+cds.map(([ic,val])=>'<div class="r-cright-item">'+(si?'<span style="opacity:0.4;font-size:0.84em">'+ic+'</span>':'')+esc(val)+'</div>').join('')+'</div></div></div>'
+      +'<div class="r-body"><div class="r-lbody" style="background:'+ac+'f2">'+lbody+'</div>'
+      +'<div class="r-rbody">'+secFn('Experience')+expH+'</div>'+secFn('Education')+eduH+'</div>'+(S.projs.length?secFn('Projects')+prH+'</div>':'')+(awH?secFn('Awards')+awH+'</div>':'')+'</div></div>';
+  }
+  else if(tpl==='verso'){
+    paper.className='resume-paper tve';
+    const parts=(v('f-name')||'Your Name').split(' ');const first=parts.slice(0,-1).join(' ');const last=parts[parts.length-1]||'';
+    inner='<div class="r-hdr"><div class="r-hdr-line" style="background:'+ac+'"></div>'
+      +'<div class="r-name-big r-name">'+(first?esc(first)+' <em>'+esc(last)+'</em>':nm)+'</div>'
+      +'<div class="r-jtitle">'+tt+'</div><div class="r-crow">'+(crow||'')+'</div></div>'
+      +'<div class="r-body"><div>'+mainH+'</div><div>'+asideH+'</div></div>';
+  }
+  else if(tpl==='nova'){
+    paper.className='resume-paper tnv';
+    inner='<div class="r-hdr"><div class="r-hdr-l"><div class="r-name">'+nm+'</div><div class="r-jtitle" style="color:'+ac+'">'+tt+'</div></div>'
+      +'<div class="r-hdr-r">'+(sum?'<div class="r-sum-hdr">'+esc(sum)+'</div>':'')
+      +'<div class="r-cright2">'+cds.map(([ic,val])=>'<div>'+(si?'<span style="opacity:0.4;font-size:0.84em">'+ic+'</span> ':'')+esc(val)+'</div>').join('')+'</div></div></div>'
+      +'<div class="r-body"><div>'+secFn('Experience')+expH+'</div>'+secFn('Education')+eduH+'</div>'+(S.projs.length?secFn('Projects')+prH+'</div>':'')+(awH?secFn('Awards')+awH+'</div>':'')+'</div>'
+      +'<div>'+asideH+'</div></div>';
+  }
+
+  paper.innerHTML=inner;
+  paper.style.fontSize=(S.fs/100)+'rem';
+}
+
+function update(){renderResume();calcCompletion();}
+
+function downloadHTML(){
+  const paper=document.getElementById('resume-paper');
+  const fname=(v('f-name').replace(/\s+/g,'_')||'Resume');
+  const styles=document.querySelector('style').innerHTML;
+  const html='<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>'+esc(v('f-name'))+' \u2014 Resume</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lato:ital,wght@0,300;0,400;0,700;1,300&family=IBM+Plex+Mono:wght@400;500&family=Nunito+Sans:opsz,wght@9..40,300;9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet"/>'
+    +'<style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}'
+    +styles.split('/* TOAST */')[0]
+    +'body{font-family:'Lato',sans-serif;background:#e0ddd7;display:flex;justify-content:center;padding:40px 20px;}.resume-paper{min-width:auto!important;width:740px;box-shadow:0 8px 40px rgba(0,0,0,0.2)!important;}'
+    +'@media print{body{background:#fff;padding:0;}.resume-paper{box-shadow:none!important;width:100%!important;}}'
+    +'</style></head><body>'+paper.outerHTML+'</body></html>';
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname+'_Resume.html';a.click();
+  toast('\u2713 Resume downloaded!');
+}
+
+function clearAll(){
+  if(!confirm('Reset all data?'))return;
+  ['f-name','f-title','f-summary','f-email','f-phone','f-location','f-linkedin','f-website','f-github','f-awards','f-interests'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  S.exp=[];S.edu=[];S.skills=[];S.langs=[];S.certs=[];S.projs=[];IDS={exp:0,edu:0,lang:0,cert:0,proj:0};
+  renderExp();renderEdu();renderSkills();renderLangs();renderCerts();renderProjs();update();
+  toast('\u21ba All data cleared');
+}
+
+function toast(msg){
+  document.getElementById('toast-msg').textContent=msg;const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+buildTplGrid();renderExp();renderEdu();renderSkills();renderLangs();renderCerts();renderProjs();
+renderResume();calcCompletion();
+</script>
+</body>
+</html>
